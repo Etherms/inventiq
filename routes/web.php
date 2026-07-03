@@ -20,7 +20,10 @@ Route::post('/reset-password', [NewPasswordController::class, 'store'])
     ->name('password.store');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', fn () => Inertia::render('Auth/Auth'))->name('login');
+    Route::get('/login', fn () => Inertia::render('Auth/Auth', [
+        'mode' => 'login',
+    ]))->name('login');
+
     Route::get('/register', fn () => Inertia::render('Auth/Auth', [
         'mode' => 'register',
     ]))->name('register');

@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import { Pencil, KeyRound } from 'lucide-vue-next'
 
-const props = defineProps({
+defineProps({
     users: {
         type: Array,
         default: () => [],
@@ -12,6 +12,8 @@ const props = defineProps({
 })
 
 const editingUser = ref(null)
+const updating = ref(false)
+const resettingUserId = ref(null)
 
 const form = ref({
     name: '',
@@ -28,15 +30,26 @@ function editUser(user) {
 }
 
 function updateUser() {
+    updating.value = true
+
     router.put(`/users/${editingUser.value.id}`, form.value, {
         onSuccess: () => {
             editingUser.value = null
+        },
+        onFinish: () => {
+            updating.value = false
         },
     })
 }
 
 function sendPasswordReset(user) {
-    router.post(`/users/${user.id}/send-password-reset`)
+    resettingUserId.value = user.id
+
+    router.post(`/users/${user.id}/send-password-reset`, {}, {
+        onFinish: () => {
+            resettingUserId.value = null
+        },
+    })
 }
 </script>
 
@@ -84,10 +97,11 @@ function sendPasswordReset(user) {
 
                                     <button
                                         @click="sendPasswordReset(user)"
-                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50"
+                                        :disabled="resettingUserId === user.id"
+                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         <KeyRound class="h-4 w-4" />
-                                        Reset Password
+                                        {{ resettingUserId === user.id ? 'Sending...' : 'Reset Password' }}
                                     </button>
                                 </div>
                             </td>
@@ -145,9 +159,10 @@ function sendPasswordReset(user) {
 
                             <button
                                 type="submit"
-                                class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white"
+                                :disabled="updating"
+                                class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                Save Changes
+                                {{ updating ? 'Saving...' : 'Save Changes' }}
                             </button>
                         </div>
                     </form>

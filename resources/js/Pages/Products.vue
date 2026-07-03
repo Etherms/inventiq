@@ -55,7 +55,7 @@ const {
             </div>
 
             <div class="flex items-center justify-between">
-                <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm  w-200">
+                <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm w-100">
                     <Search class="h-4 w-4 text-gray-500" />
 
                     <input

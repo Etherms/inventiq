@@ -179,17 +179,23 @@ onMounted(() => {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout
+        title="Stock Movements"
+        description="Track all inventory stock in and stock out transactions."
+    >
         <div class="space-y-6">
+            <StockStatistics
+                :stats="stats"
+                :active-filter="activeFilter"
+                @filter="filterMovements"
+            />
+            
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900">
-                        Stock Movements
-                    </h1>
-                    <p class="text-sm text-gray-500">
-                        Track all inventory stock in and stock out transactions.
-                    </p>
-                </div>
+
+                <StockMovementFilters
+                    v-model:filters="filters"
+                    @reset="resetFilters"
+                />
 
                 <StockMovementActions
                     @export="exportMovements"
@@ -197,16 +203,7 @@ onMounted(() => {
                 />
             </div>
 
-            <StockStatistics
-                :stats="stats"
-                :active-filter="activeFilter"
-                @filter="filterMovements"
-            />
-
-            <StockMovementFilters
-                v-model:filters="filters"
-                @reset="resetFilters"
-            />
+            
 
             <StockMovementTable
                 :movements="movements"

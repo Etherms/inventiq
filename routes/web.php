@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\DashboardController;
 
 use Inertia\Inertia;
 
@@ -29,7 +30,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('Dashboard'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/categories', fn () => Inertia::render('Categories'))->name('categories');
     Route::get('/suppliers', fn () => Inertia::render('Suppliers'))->name('suppliers');
     Route::get('/products', fn () => Inertia::render('Products'))->name('products');

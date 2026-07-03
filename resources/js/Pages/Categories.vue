@@ -103,15 +103,22 @@ onMounted(() => fetchCategories())
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout
+        title="Categories"
+        description="Manage your product categories."
+    >
         <div class="space-y-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Categories</h1>
-                    <p class="text-sm text-gray-500">
-                        Manage product categories.
-                    </p>
+                <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm w-200">
+                    <Search class="h-4 w-4 text-gray-500" />
+                    <input
+                        v-model="search"
+                        type="text"
+                        placeholder="Search categories..."
+                        class="ml-2 w-full text-sm outline-none"
+                    >
                 </div>
+
 
                 <div class="flex flex-wrap gap-2">
                     <input
@@ -141,15 +148,6 @@ onMounted(() => fetchCategories())
                 </div>
             </div>
 
-            <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm">
-                <Search class="h-4 w-4 text-gray-500" />
-                <input
-                    v-model="search"
-                    type="text"
-                    placeholder="Search categories..."
-                    class="ml-2 w-full text-sm outline-none"
-                >
-            </div>
 
             <div class="overflow-hidden rounded-xl bg-white shadow-sm">
                 <DataTable

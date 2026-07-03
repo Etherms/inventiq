@@ -42,7 +42,10 @@ const {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout
+        title="Products"
+        description="Manage your product inventory."
+    >
         <div class="space-y-6">
             <div
                 v-if="success"
@@ -52,10 +55,15 @@ const {
             </div>
 
             <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900">
-                        Products
-                    </h1>
+                <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm  w-200">
+                    <Search class="h-4 w-4 text-gray-500" />
+
+                    <input
+                        v-model="search"
+                        type="text"
+                        placeholder="Search products..."
+                        class="ml-2 w-full text-sm outline-none"
+                    >
                 </div>
 
                 <div class="flex flex-wrap gap-2">
@@ -92,16 +100,7 @@ const {
                 </div>
             </div>
 
-            <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm">
-                <Search class="h-4 w-4 text-gray-500" />
 
-                <input
-                    v-model="search"
-                    type="text"
-                    placeholder="Search products..."
-                    class="ml-2 w-full text-sm outline-none"
-                >
-            </div>
 
             <div class="overflow-hidden rounded-xl bg-white shadow-sm">
                 <DataTable

@@ -17,7 +17,7 @@ defineEmits(['filter'])
 </script>
 
 <template>
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mt-1">
         <Card
             v-for="stat in stockStats"
             :key="stat.key"

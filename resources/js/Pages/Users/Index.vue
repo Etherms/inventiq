@@ -41,14 +41,11 @@ function sendPasswordReset(user) {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout
+        title="Users"
+        description="Manage user accounts, edit details, and send password reset links."
+    >
         <div class="space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">Users</h1>
-                <p class="text-sm text-gray-500">
-                    Manage user accounts, edit details, and send password reset links.
-                </p>
-            </div>
 
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                 <table class="w-full text-sm">

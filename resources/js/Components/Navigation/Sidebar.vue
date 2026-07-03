@@ -23,7 +23,7 @@ function logout() {
 <template>
     <aside
         :class="[
-            'h-screen shrink-0 bg-white  flex flex-col transition-all duration-300',
+            'h-[auto] shrink-0 bg-white  flex flex-col transition-all duration-300',
             collapsed ? 'w-20' : 'w-58'
         ]"
     >

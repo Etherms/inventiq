@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
+import { Eye, EyeOff } from 'lucide-vue-next'
 import logo from '../../../assets/images/inventiq_logo.png'
 import companyCard from '../../../assets/images/company-card.png'
 import logoWhite from '../../../assets/images/inventiq_logo_white.png'
@@ -10,6 +11,11 @@ const page = usePage()
 const isRegister = ref(page.props.mode === 'register')
 const activeSide = ref(page.props.mode === 'register' ? 'register' : 'login')
 const isChanging = ref(false)
+
+const loginLoading = ref(false)
+const registerLoading = ref(false)
+
+const showLoginPassword = ref(false)
 
 const loginForm = ref({
     email: '',
@@ -72,14 +78,24 @@ function showRegister() {
 }
 
 function login() {
+    loginLoading.value = true
+
     router.post('/login', loginForm.value, {
         preserveScroll: true,
+        onError: () => {
+            loginLoading.value = false
+        },
     })
 }
 
 function register() {
+    registerLoading.value = true
+
     router.post('/register', registerForm.value, {
         preserveScroll: true,
+        onError: () => {
+            registerLoading.value = false
+        },
     })
 }
 </script>
@@ -170,18 +186,37 @@ function register() {
                             Password
                         </label>
 
-                        <input
-                            v-model="loginForm.password"
-                            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
-                            placeholder="Enter your password"
-                            type="password"
-                        >
+                        <div class="relative">
+                            <input
+                                v-model="loginForm.password"
+                                :type="showLoginPassword ? 'text' : 'password'"
+                                class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 pr-12 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                                placeholder="Enter your password"
+                            >
+
+                            <button
+                                type="button"
+                                @click="showLoginPassword = !showLoginPassword"
+                                class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 hover:text-gray-800"
+                            >
+                                <Eye
+                                    v-if="!showLoginPassword"
+                                    class="h-5 w-5"
+                                />
+
+                                <EyeOff
+                                    v-else
+                                    class="h-5 w-5"
+                                />
+                            </button>
+                        </div>
 
                         <button
                             type="submit"
-                            class="mt-6 w-full rounded-xl bg-black py-3.5 text-sm font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99]"
+                            :disabled="loginLoading"
+                            class="mt-6 w-full rounded-xl bg-black py-3.5 text-sm font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            Login
+                            {{ loginLoading ? 'Logging in...' : 'Login' }}
                         </button>
                     </form>
 
@@ -236,9 +271,10 @@ function register() {
 
                         <button
                             type="submit"
-                            class="mt-6 w-full rounded-xl bg-black py-3.5 text-sm font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99]"
+                            :disabled="registerLoading"
+                            class="mt-6 w-full rounded-xl bg-black py-3.5 text-sm font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            Register
+                            {{ registerLoading ? 'Creating account...' : 'Register' }}
                         </button>
                     </form>
                 </div>

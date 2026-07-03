@@ -63,6 +63,10 @@ async function submit() {
                 Product: <strong>{{ product?.name }}</strong>
             </p>
 
+            <p class="text-sm text-gray-500">
+                Current stock: {{ product?.stock }}
+            </p>
+            
             <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
             <input

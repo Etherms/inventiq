@@ -23,23 +23,28 @@ defineProps({
 <template>
     <button
         type="button"
-        class="block w-full rounded-xl bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-        :class="active ? 'ring-2 ring-gray-900' : ''"
+        class="block w-full rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#323F45] dark:bg-[linear-gradient(125deg,_rgba(42,123,155,1)_0%,_rgba(20,42,60,1)_50%,_rgba(23,28,38,1)_100%)]"
+        :class="active ? 'ring-2 ring-gray-900 dark:ring-[#EAF6FA]' : ''"
     >
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500">{{ label }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-300">
+                    {{ label }}
+                </p>
 
-                <p class="mt-2 text-2xl font-bold text-gray-900">
+                <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
                     {{ value }}
                 </p>
 
-                <p v-if="description" class="mt-1 text-xs text-gray-500">
+                <p
+                    v-if="description"
+                    class="mt-1 text-xs text-gray-500 dark:text-gray-300"
+                >
                     {{ description }}
                 </p>
             </div>
 
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white">
                 <component
                     v-if="icon"
                     :is="icon"

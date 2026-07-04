@@ -51,24 +51,24 @@ async function submit() {
             </p>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Name
                 </label>
                 <input
                     v-model="form.name"
                     type="text"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Description
                 </label>
                 <textarea
                     v-model="form.description"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     rows="3"
                 ></textarea>
             </div>
@@ -77,14 +77,14 @@ async function submit() {
                 <button
                     type="button"
                     @click="emit('close')"
-                    class="rounded-lg border px-4 py-2 text-sm"
+                    class="rounded-lg border px-4 py-2 text-sm dark:text-white cursor-pointer"
                 >
                     Cancel
                 </button>
 
                 <button
                     type="submit"
-                    class="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white"
+                    class="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white dark:text-black dark:bg-[#FF8D01] cursor-pointer"
                     :disabled="loading"
                 >
                     {{ loading ? 'Saving...' : 'Create' }}

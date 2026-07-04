@@ -60,9 +60,9 @@ function sendPasswordReset(user) {
     >
         <div class="space-y-6">
 
-            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-900 bg-white shadow-sm transition">
                 <table class="w-full text-sm">
-                    <thead class="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-500">
+                    <thead class="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-500 dark:bg-[#243858] transition dark:text-white">
                         <tr>
                             <th class="px-6 py-4">Name</th>
                             <th class="px-6 py-4">Email</th>
@@ -71,17 +71,17 @@ function sendPasswordReset(user) {
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-gray-100 dark:divide-[#243858] transition dark:bg-[#171C26]">
                         <tr v-for="user in users" :key="user.id">
-                            <td class="px-6 py-4 font-medium text-gray-900">
+                            <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
                                 {{ user.name }}
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600">
+                            <td class="px-6 py-4 text-gray-600 dark:text-white">
                                 {{ user.email }}
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600">
+                            <td class="px-6 py-4 text-gray-600 dark:text-white">
                                 {{ new Date(user.created_at).toLocaleDateString() }}
                             </td>
 
@@ -89,7 +89,7 @@ function sendPasswordReset(user) {
                                 <div class="flex justify-end gap-2">
                                     <button
                                         @click="editUser(user)"
-                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50"
+                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50 dark:text-white dark:hover:bg-[#060c18]"
                                     >
                                         <Pencil class="h-4 w-4" />
                                         Edit
@@ -98,7 +98,7 @@ function sendPasswordReset(user) {
                                     <button
                                         @click="sendPasswordReset(user)"
                                         :disabled="resettingUserId === user.id"
-                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        class="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-white dark:hover:bg-[#060c18]"
                                     >
                                         <KeyRound class="h-4 w-4" />
                                         {{ resettingUserId === user.id ? 'Sending...' : 'Reset Password' }}

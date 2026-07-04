@@ -20,6 +20,9 @@ export function useProducts() {
     const showStockInModal = ref(false)
     const showStockOutModal = ref(false)
 
+    const categories = ref([])
+    const suppliers = ref([])
+
     const columns = [
         { key: 'name', label: 'Product', sortable: true },
         { key: 'selling_price', label: 'Price', sortable: true },
@@ -57,6 +60,16 @@ export function useProducts() {
         } finally {
             loading.value = false
         }
+    }
+
+    async function fetchDropdowns() {
+        const [categoryRes, supplierRes] = await Promise.all([
+            axios.get('/api/categories'),
+            axios.get('/api/suppliers'),
+        ])
+
+        categories.value = categoryRes.data.data
+        suppliers.value = supplierRes.data.data
     }
 
     function sortProducts(column) {
@@ -153,6 +166,7 @@ export function useProducts() {
 
     onMounted(() => {
         fetchProducts()
+        fetchDropdowns()
     })
 
     return {
@@ -161,7 +175,6 @@ export function useProducts() {
         pagination,
         fileInput,
         search,
-        currentPage,
         sortBy,
         sortDirection,
         selectedProduct,
@@ -170,9 +183,12 @@ export function useProducts() {
         showEditModal,
         showStockInModal,
         showStockOutModal,
+        categories,
+        suppliers,
         columns,
 
         fetchProducts,
+        fetchDropdowns,
         sortProducts,
         openStockIn,
         openStockOut,

@@ -1,5 +1,5 @@
 <script setup>
-import MailButton from '../Notifications/MailButton.vue'
+import DarkmodeButton from '../Notifications/DarkmodeButton.vue'
 import NotificationBell from '../Notifications/NotificationBell.vue'
 import Profile from '../Dropdowns/ProfileDropdown.vue'
 
@@ -20,9 +20,9 @@ defineProps({
 </script>
 
 <template>
-    <header class="shrink-0 bg-[#EAF6FA] px-6 py-4 flex items-center justify-between gap-6">
+    <header class="shrink-0 bg-[#EAF6FA] dark:bg-[#171C26] px-6 py-4 flex items-center justify-between gap-6 transition">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-white transition">
                 {{ title }}
             </h1>
 
@@ -32,7 +32,7 @@ defineProps({
         </div>
 
         <div class="flex items-center gap-4">
-            <MailButton />
+            <DarkmodeButton />
             <NotificationBell />
             <Profile :user="user" />
         </div>

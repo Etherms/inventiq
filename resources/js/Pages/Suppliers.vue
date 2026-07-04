@@ -127,15 +127,16 @@ onMounted(() => fetchSuppliers())
     >
         <div class="space-y-6">
             <div class="flex items-center justify-between">
-            <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm w-100">
-                <Search class="h-4 w-4 text-gray-500" />
-                <input
-                    v-model="search"
-                    type="text"
-                    placeholder="Search suppliers..."
-                    class="ml-2 w-full text-sm outline-none"
-                >
-            </div>
+            <div class="flex items-center rounded-xl dark:bg-[#171C26] dark:border-white border-[#949494] border-2 px-4 py-2 shadow-sm w-100">
+                    <Search class="h-4 w-4 dark:text-white text-[#0e0e0e]" />
+
+                    <input
+                        v-model="search"
+                        type="text"
+                        placeholder="Search products..."
+                        class="ml-2 w-full text-sm outline-none dark:text-white text-[#0e0e0e]"
+                    >
+                </div>
                 <div class="flex flex-wrap gap-2">
                     <input
                         ref="fileInput"
@@ -148,7 +149,7 @@ onMounted(() => fetchSuppliers())
                     <button
                         type="button"
                         @click="openImport"
-                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-[#243858] cursor-pointer"
                     >
                         <Upload class="h-4 w-4" />
                         Import
@@ -157,7 +158,7 @@ onMounted(() => fetchSuppliers())
                     <button
                         type="button"
                         @click="exportSuppliers"
-                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-[#243858] cursor-pointer"
                     >
                         <Download class="h-4 w-4" />
                         Export
@@ -166,7 +167,7 @@ onMounted(() => fetchSuppliers())
                     <button
                         type="button"
                         @click="showCreateModal = true"
-                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                        class="rounded-lg bg-gray-900 dark:bg-[#FF8D01] dark:hover:bg-[#be6b05] dark:text-black transition px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 cursor-pointer"
                     >
                         + Create Supplier
                     </button>

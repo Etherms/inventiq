@@ -57,58 +57,58 @@ async function submit() {
             </p>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Name
                 </label>
                 <input
                     v-model="form.name"
                     type="text"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Contact Person
                 </label>
                 <input
                     v-model="form.contact_person"
                     type="text"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Email
                 </label>
                 <input
                     v-model="form.email"
                     type="email"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Phone
                 </label>
                 <input
                     v-model="form.phone"
                     type="text"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">
                     Address
                 </label>
                 <input
                     v-model="form.address"
                     type="text"
-                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    class="w-full rounded-lg border px-3 py-2 text-sm outline-none dark:text-white"
                     required
                 >
             </div>
@@ -117,14 +117,14 @@ async function submit() {
                 <button
                     type="button"
                     @click="emit('close')"
-                    class="rounded-lg border px-4 py-2 text-sm"
+                    class="rounded-lg border px-4 py-2 text-sm dark:text-white cursor-pointer"
                 >
                     Cancel
                 </button>
 
                 <button
                     type="submit"
-                    class="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white"
+                    class="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white dark:bg-[#FF8D01] cursor-pointer dark:hover:bg-[#da7902] dark:text-black"
                     :disabled="loading"
                 >
                     {{ loading ? 'Saving...' : 'Create' }}

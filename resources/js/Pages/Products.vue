@@ -1,11 +1,8 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue'
 import DataTable from '../Components/Global/DataTable.vue'
-import CreateProduct from '../Components/Products/CreateProduct.vue'
-import EditProduct from '../Components/Products/EditProduct.vue'
-import StockInModal from '../Components/StockMovement/StockInModal.vue'
-import StockOutModal from '../Components/StockMovement/StockOutModal.vue'
-
+import ProductFormModal from '../Components/Products/ProductFormModal.vue'
+import { computed } from 'vue'
 import { Search, Pencil, Trash2, Plus, Minus, Upload, Download } from 'lucide-vue-next'
 import { useProducts } from '../Composables/Products/useProducts.js'
 
@@ -23,6 +20,8 @@ const {
     showEditModal,
     showStockInModal,
     showStockOutModal,
+    categories,
+    suppliers,
     columns,
 
     fetchProducts,
@@ -39,6 +38,29 @@ const {
     handleProductCreated,
     handleProductUpdated,
 } = useProducts()
+
+const activeModal = computed(() => {
+    if (showCreateModal.value) return 'create'
+    if (showEditModal.value) return 'edit'
+    if (showStockInModal.value) return 'stockIn'
+    if (showStockOutModal.value) return 'stockOut'
+
+    return null
+})
+
+function closeProductModal() {
+    showCreateModal.value = false
+    showEditModal.value = false
+    showStockInModal.value = false
+    showStockOutModal.value = false
+}
+
+function handleProductModalSuccess(mode) {
+    if (mode === 'create') handleProductCreated()
+    if (mode === 'edit') handleProductUpdated()
+    if (mode === 'stockIn') handleStockInSaved()
+    if (mode === 'stockOut') handleStockOutSaved()
+}
 </script>
 
 <template>
@@ -55,14 +77,14 @@ const {
             </div>
 
             <div class="flex items-center justify-between">
-                <div class="flex items-center rounded-xl bg-white px-4 py-4 shadow-sm w-100">
-                    <Search class="h-4 w-4 text-gray-500" />
+                <div class="flex items-center rounded-xl dark:bg-[#171C26] dark:border-white border-[#949494] border-2 px-2 py-4 shadow-sm w-100">
+                    <Search class="h-4 w-4 dark:text-white text-[#0e0e0e]" />
 
                     <input
                         v-model="search"
                         type="text"
                         placeholder="Search products..."
-                        class="ml-2 w-full text-sm outline-none"
+                        class="ml-2 w-full text-sm outline-none dark:text-white text-[#0e0e0e]"
                     >
                 </div>
 
@@ -77,7 +99,7 @@ const {
 
                     <button
                         @click="openImport"
-                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-[#243858] cursor-pointer"
                     >
                         <Upload class="h-4 w-4" />
                         Import
@@ -85,7 +107,7 @@ const {
 
                     <button
                         @click="exportProducts"
-                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-[#243858] cursor-pointer"
                     >
                         <Download class="h-4 w-4" />
                         Export
@@ -93,14 +115,12 @@ const {
 
                     <button
                         @click="showCreateModal = true"
-                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                        class="rounded-lg bg-gray-900 dark:bg-[#FF8D01] dark:hover:bg-[#be6b05] dark:text-black transition px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 cursor-pointer"
                     >
                         + Create Product
                     </button>
                 </div>
             </div>
-
-
 
             <div class="overflow-hidden rounded-xl bg-white shadow-sm">
                 <DataTable
@@ -141,7 +161,7 @@ const {
                             <button
                                 type="button"
                                 @click="openStockIn(row)"
-                                class="rounded-lg border p-2 text-green-600 hover:bg-green-50"
+                                class="rounded-lg border p-2 text-green-600 hover:bg-green-50 dark:hover:bg-[#000000] cursor-pointer"
                                 title="Stock In"
                             >
                                 <Plus class="h-4 w-4" />
@@ -150,7 +170,7 @@ const {
                             <button
                                 type="button"
                                 @click="openStockOut(row)"
-                                class="rounded-lg border p-2 text-orange-600 hover:bg-orange-50"
+                                class="rounded-lg border p-2 text-orange-600 hover:bg-orange-50 dark:hover:bg-[#000000] cursor-pointer"
                                 title="Stock Out"
                             >
                                 <Minus class="h-4 w-4" />
@@ -159,7 +179,7 @@ const {
                             <button
                                 type="button"
                                 @click="editProduct(row)"
-                                class="rounded-lg border p-2 text-gray-600 hover:bg-gray-100"
+                                class="rounded-lg border p-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-[#000000] cursor-pointer"
                                 title="Edit"
                             >
                                 <Pencil class="h-4 w-4" />
@@ -168,7 +188,7 @@ const {
                             <button
                                 type="button"
                                 @click="deleteProduct(row)"
-                                class="rounded-lg border p-2 text-red-600 hover:bg-red-50"
+                                class="rounded-lg border p-2 text-red-600 hover:bg-red-50 dark:hover:bg-[#000000] cursor-pointer"
                                 title="Delete"
                             >
                                 <Trash2 class="h-4 w-4" />
@@ -179,31 +199,15 @@ const {
             </div>
         </div>
 
-        <CreateProduct
-            :show="showCreateModal"
-            @close="showCreateModal = false"
-            @created="handleProductCreated"
-        />
-
-        <EditProduct
-            :show="showEditModal"
+        <ProductFormModal
+            v-if="activeModal"
+            :show="true"
+            :mode="activeModal"
             :product="selectedProduct"
-            @close="showEditModal = false"
-            @updated="handleProductUpdated"
-        />
-
-        <StockInModal
-            :show="showStockInModal"
-            :product="selectedProduct"
-            @close="showStockInModal = false"
-            @saved="handleStockInSaved"
-        />
-
-        <StockOutModal
-            :show="showStockOutModal"
-            :product="selectedProduct"
-            @close="showStockOutModal = false"
-            @saved="handleStockOutSaved"
+            :categories="categories"
+            :suppliers="suppliers"
+            @close="closeProductModal"
+            @success="handleProductModalSuccess"
         />
     </AppLayout>
 </template>

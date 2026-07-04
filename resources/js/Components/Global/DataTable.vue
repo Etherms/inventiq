@@ -52,7 +52,7 @@ defineEmits(['edit', 'delete', 'sort', 'page-change'])
                     @sort="$emit('sort', $event)"
                 />
 
-                <tbody v-if="loading">
+                <tbody v-if="loading" class="dark:bg-[#171C26] dark:divide-[#243858] transition">
                     <tr>
                         <td
                             :colspan="columns.length"
@@ -63,7 +63,8 @@ defineEmits(['edit', 'delete', 'sort', 'page-change'])
                     </tr>
                 </tbody>
 
-                <tbody v-else-if="rows.length === 0">
+                <tbody v-else-if="rows.length === 0" 
+                    class="dark:bg-[#171C26] dark:divide-[#243858] transition">
                     <tr>
                         <td
                             :colspan="columns.length"
@@ -74,11 +75,11 @@ defineEmits(['edit', 'delete', 'sort', 'page-change'])
                     </tr>
                 </tbody>
 
-                <tbody v-else class="divide-y divide-gray-100">
+                <tbody v-else class="divide-y divide-gray-100 dark:bg-[#171C26] dark:divide-[#243858] transition">
                     <tr
                         v-for="row in rows"
                         :key="row.id"
-                        class="hover:bg-gray-50"
+                        class="hover:bg-gray-50 dark:text-white dark:hover:bg-[#060c18] transition"
                     >
                         <td
                             v-for="column in columns"
@@ -96,7 +97,7 @@ defineEmits(['edit', 'delete', 'sort', 'page-change'])
                                         <button
                                             type="button"
                                             @click="$emit('edit', row)"
-                                            class="rounded-lg border p-2 text-gray-600 hover:bg-gray-100"
+                                            class="rounded-lg border p-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-[#060c18] cursor-pointer"
                                         >
                                             <Pencil class="h-4 w-4" />
                                         </button>
@@ -104,7 +105,7 @@ defineEmits(['edit', 'delete', 'sort', 'page-change'])
                                         <button
                                             type="button"
                                             @click="$emit('delete', row)"
-                                            class="rounded-lg border p-2 text-red-600 hover:bg-red-50"
+                                            class="rounded-lg border p-2 text-red-600 hover:bg-red-50 dark:hover:bg-[#060c18] cursor-pointer"
                                         >
                                             <Trash2 class="h-4 w-4" />
                                         </button>

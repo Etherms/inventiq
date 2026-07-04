@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 
 import Sidebar from '../Components/Navigation/Sidebar.vue'
@@ -21,13 +21,23 @@ const user = computed(() => page.props.auth?.user ?? null)
 
 const sidebarCollapsed = ref(false)
 
+onMounted(() => {
+    sidebarCollapsed.value = localStorage.getItem('sidebar-collapsed') === 'true'
+})
+
+watch(sidebarCollapsed, (value) => {
+    localStorage.setItem('sidebar-collapsed', value)
+})
+
+
+
 function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
 }
 </script>
 
 <template>
-    <div class="flex min-h-screen bg-[#e2ecefa6]">
+    <div class="flex min-h-screen bg-[#e2ecefa6] dark:bg-[#171C26] transition">
         <Sidebar
             :collapsed="sidebarCollapsed"
             @toggle="toggleSidebar"
@@ -40,7 +50,7 @@ function toggleSidebar() {
                 :description="description"
             />
 
-            <main class="flex-1 overflow-y-auto p-6 pt-0 bg-[#EAF6FA]">
+            <main class="flex-1 overflow-y-auto p-6 pt-0 bg-[#EAF6FA]  dark:bg-[#171C26] transition">
                 <slot />
             </main>
         </div>

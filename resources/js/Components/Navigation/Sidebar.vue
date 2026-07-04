@@ -1,9 +1,9 @@
 <script setup>
-import { Menu, LogOut } from 'lucide-vue-next'
+import { Menu } from 'lucide-vue-next'
 import { navigation } from '../../Config/navigation'
 import SidebarItem from './SidebarItem.vue'
 
-import logo from '../../../assets/images/inventiq_logo.png'
+import logo from '../../../assets/images/inventiq_logo_white.png'
 
 defineProps({
     collapsed: {
@@ -13,54 +13,43 @@ defineProps({
 })
 
 const emit = defineEmits(['toggle'])
-
-function logout() {
-    localStorage.removeItem('token')
-    window.location.href = '/login'
-}
 </script>
 
 <template>
     <aside
         :class="[
-            'h-[auto] shrink-0 bg-white  flex flex-col transition-all duration-300',
+            'h-auto shrink-0 bg-black dark:bg-[#243858] flex flex-col transition-all duration-300',
             collapsed ? 'w-20' : 'w-58'
         ]"
     >
-        <!-- Header -->
-        <div class="h-16 px-4 flex items-center justify-center">
-
+        <div class="h-16 px-4 flex items-center justify-center gap-2">
             <div
                 v-if="!collapsed"
-                class="flex items-center "
+                class="flex items-center"
             >
                 <img
                     :src="logo"
                     alt="Inventiq Logo"
-                    class="h-15 w-auto flex align-items-center justify-self-center"
+                    class="h-15 w-auto"
                 />
             </div>
 
             <button
                 type="button"
                 @click="emit('toggle')"
-                class="rounded-lg p-2 hover:bg-gray-100 transition"
+                class="rounded-lg p-2 transition hover:bg-[#1f1f1f] dark:hover:bg-[#000418] cursor-pointer"
             >
-                <Menu class="h-5 w-5 text-gray-700" />
+                <Menu class="h-5 w-5 text-white" />
             </button>
-
         </div>
 
-        <!-- Navigation -->
         <nav class="flex-1 space-y-1 px-3 py-4">
-
             <SidebarItem
                 v-for="item in navigation"
                 :key="item.label"
                 :item="item"
                 :collapsed="collapsed"
             />
-
         </nav>
     </aside>
 </template>

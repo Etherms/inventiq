@@ -1,5 +1,5 @@
 <script setup>
-import DarkModeButton from '../Notifications/DarkmodeButton.vue'
+import DarkModeButton from '../Notifications/DarkModeButton.vue'
 import NotificationBell from '../Notifications/NotificationBell.vue'
 import Profile from '../Dropdowns/ProfileDropdown.vue'
 

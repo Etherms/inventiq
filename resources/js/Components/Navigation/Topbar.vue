@@ -1,5 +1,5 @@
 <script setup>
-import DarkmodeButton from '../Notifications/DarkmodeButton.vue'
+import DarkModeButton from '../Notifications/DarkmodeButton.vue'
 import NotificationBell from '../Notifications/NotificationBell.vue'
 import Profile from '../Dropdowns/ProfileDropdown.vue'
 
@@ -32,7 +32,7 @@ defineProps({
         </div>
 
         <div class="flex items-center gap-4">
-            <DarkmodeButton />
+            <DarkModeButton />
             <NotificationBell />
             <Profile :user="user" />
         </div>

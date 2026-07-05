@@ -30,6 +30,8 @@ RUN apk add --no-cache \
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 
+RUN docker-php-ext-configure pcntl --enable-pcntl
+
 RUN docker-php-ext-install \
     pdo \
     pdo_mysql \
@@ -37,7 +39,8 @@ RUN docker-php-ext-install \
     zip \
     intl \
     bcmath \
-    exif
+    exif \
+    pcntl
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

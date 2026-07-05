@@ -18,6 +18,8 @@ RUN npm install
 
 COPY . .
 
+RUN npm run build
+
 # ---------- PHP ----------
 FROM php:8.2-fpm-alpine
 

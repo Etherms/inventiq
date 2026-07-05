@@ -2,7 +2,7 @@
 import AppLayout from '@/Layouts/AppLayout.vue'
 import DataTable from '../Components/Global/DataTable.vue'
 import ProductFormModal from '../Components/Products/ProductFormModal.vue'
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { Search, Pencil, Trash2, Plus, Minus, Upload, Download } from 'lucide-vue-next'
 import { useProducts } from '../Composables/Products/useProducts.js'
 
@@ -61,6 +61,14 @@ function handleProductModalSuccess(mode) {
     if (mode === 'stockIn') handleStockInSaved()
     if (mode === 'stockOut') handleStockOutSaved()
 }
+
+onMounted(() => {
+    fetchProducts()
+})
+
+onUnmounted(() => {
+    window.Echo.leave('inventory')
+})
 </script>
 
 <template>

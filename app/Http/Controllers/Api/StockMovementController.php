@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Events\StockMovementCreated;
 use Carbon\Carbon;
 
 class StockMovementController extends Controller
@@ -88,9 +89,8 @@ class StockMovementController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        DB::transaction(function () use ($validated, $request) {
-
-            $product = Product::findOrFail($validated['product_id']);
+        $movement = DB::transaction(function () use ($validated) {
+            $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
 
             $previousStock = $product->stock;
             $newStock = $previousStock + $validated['quantity'];
@@ -99,23 +99,26 @@ class StockMovementController extends Controller
                 'stock' => $newStock,
             ]);
 
-            StockMovement::create([
-                'product_id'     => $product->id,
-                'user_id'        => auth()->id(),
-                'type'           => 'in',
-                'quantity'       => $validated['quantity'],
+            return StockMovement::create([
+                'product_id' => $product->id,
+                'user_id' => auth()->id(),
+                'type' => 'in',
+                'quantity' => $validated['quantity'],
                 'previous_stock' => $previousStock,
-                'new_stock'      => $newStock,
-                'ref_number'     => $validated['ref_number'] ?? null,
-                'notes'          => $validated['notes'] ?? null,
+                'new_stock' => $newStock,
+                'ref_number' => $validated['ref_number'] ?? null,
+                'notes' => $validated['notes'] ?? null,
             ]);
         });
+
+        broadcast(new StockMovementCreated($movement));
 
         return response()->json([
             'success' => true,
             'message' => 'Stock added successfully.',
         ]);
     }
+
 
     /**
      * Stock Out
@@ -129,9 +132,8 @@ class StockMovementController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        DB::transaction(function () use ($validated, $request) {
-
-            $product = Product::findOrFail($validated['product_id']);
+        $movement = DB::transaction(function () use ($validated) {
+            $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
 
             if ($validated['quantity'] > $product->stock) {
                 abort(422, 'Insufficient stock.');
@@ -144,17 +146,19 @@ class StockMovementController extends Controller
                 'stock' => $newStock,
             ]);
 
-            StockMovement::create([
-                'product_id'     => $product->id,
-                'user_id'        => auth()->id(),
-                'type'           => 'out',
-                'quantity'       => $validated['quantity'],
+            return StockMovement::create([
+                'product_id' => $product->id,
+                'user_id' => auth()->id(),
+                'type' => 'out',
+                'quantity' => $validated['quantity'],
                 'previous_stock' => $previousStock,
-                'new_stock'      => $newStock,
-                'ref_number'     => $validated['ref_number'] ?? null,
-                'notes'          => $validated['notes'] ?? null,
+                'new_stock' => $newStock,
+                'ref_number' => $validated['ref_number'] ?? null,
+                'notes' => $validated['notes'] ?? null,
             ]);
         });
+
+        broadcast(new StockMovementCreated($movement));
 
         return response()->json([
             'success' => true,

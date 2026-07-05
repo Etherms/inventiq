@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import axios from 'axios'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import StockStatistics from '../Components/StockMovement/StockStatistics.vue'
@@ -175,6 +175,18 @@ function openMovementDetails(movement) {
 onMounted(() => {
     fetchStats()
     fetchMovements()
+    fetchStats()
+    fetchMovements()
+
+    window.Echo.channel('inventory')
+        .listen('.stock.movement.created', (event) => {
+            fetchStats()
+            fetchMovements()
+        })
+})
+
+onUnmounted(() => {
+    window.Echo.leave('inventory')
 })
 </script>
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
-import { User, Settings, Palette, LogOut, ChevronDown } from 'lucide-vue-next'
+import { Settings, Palette, LogOut, ChevronDown } from 'lucide-vue-next'
 
 const props = defineProps({
     user: {
@@ -60,11 +60,6 @@ function logout() {
                     {{ displayUser.email }}
                 </p>
             </div>
-
-            <Link href="/profile" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-[#121d30]">
-                <User class="h-4 w-4" />
-                Profile
-            </Link>
 
             <Link href="/settings" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-[#121d30]">
                 <Settings class="h-4 w-4" />

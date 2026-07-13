@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SettingsController;
+
 
 use Inertia\Inertia;
 
@@ -38,6 +40,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/suppliers', fn () => Inertia::render('Suppliers'))->name('suppliers');
     Route::get('/products', fn () => Inertia::render('Products'))->name('products');
     Route::get('/stock-movement', fn () => Inertia::render('StockMovement'))->name('stock-movement');
+    Route::get('/settings', fn () => Inertia::render('Users/Settings'));
+
 
     Route::post('/logout', [SessionAuthController::class, 'logout'])->name('logout');
     Route::get('/stock-movements/list', [StockMovementController::class, 'index']);

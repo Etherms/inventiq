@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\ProfileSettingsController;
+use App\Http\Controllers\Settings\NotificationSettingsController;
 
 use Inertia\Inertia;
 
@@ -38,6 +41,26 @@ Route::middleware('auth')->group(function () {
     Route::get('/suppliers', fn () => Inertia::render('Suppliers'))->name('suppliers');
     Route::get('/products', fn () => Inertia::render('Products'))->name('products');
     Route::get('/stock-movement', fn () => Inertia::render('StockMovement'))->name('stock-movement');
+
+    Route::get('/settings', [
+        SettingsController::class,
+        'index',
+    ])->name('settings.index');
+
+    Route::get('/settings/users/{user}', [
+        SettingsController::class,
+        'edit',
+    ])->name('settings.users.edit');
+
+    Route::post('/settings/users/{user}/profile', [
+        ProfileSettingsController::class,
+        'update',
+    ])->name('settings.profile.update');
+
+    Route::patch('/settings/users/{user}/notifications', [
+        NotificationSettingsController::class,
+        'update',
+    ])->name('settings.notifications.update');
 
     Route::post('/logout', [SessionAuthController::class, 'logout'])->name('logout');
     Route::get('/stock-movements/list', [StockMovementController::class, 'index']);

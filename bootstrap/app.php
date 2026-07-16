@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,10 +15,38 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append:[
+        /*
+        |--------------------------------------------------------------------------
+        | Inertia middleware
+        |--------------------------------------------------------------------------
+        */
+
+        $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Trusted proxies
+        |--------------------------------------------------------------------------
+        |
+        | Render forwards HTTPS requests to Laravel through a proxy. Trusting
+        | its forwarded headers allows Laravel to correctly detect HTTPS.
+        |
+        | Locally, requests normally do not contain these proxy headers, so
+        | Laravel continues to use http://localhost normally.
+        |
+        */
+
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })
+    ->create();

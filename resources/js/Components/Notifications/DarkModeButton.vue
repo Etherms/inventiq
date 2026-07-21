@@ -17,11 +17,7 @@ function toggleTheme() {
 onMounted(() => {
     const savedTheme = localStorage.getItem('theme')
 
-    if (savedTheme) {
-        isDark.value = savedTheme === 'dark'
-    } else {
-        isDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
-    }
+    isDark.value = savedTheme === 'dark'
 
     applyTheme()
 })
@@ -29,16 +25,19 @@ onMounted(() => {
 
 <template>
     <button
+        type="button"
         @click="toggleTheme"
-        class="rounded-lg p-2 transition cursor-pointer"
+        class="cursor-pointer rounded-lg p-2 transition"
+        :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
     >
         <Sun
             v-if="isDark"
             class="h-5 w-5 text-yellow-500"
         />
+
         <Moon
             v-else
-            class="h-5 w-5 text-gray-700 dark:text-black"
+            class="h-5 w-5 text-gray-700"
         />
     </button>
 </template>

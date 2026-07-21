@@ -1,0 +1,90 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: inventiq-app
+
+    working_dir: /var/www/html
+
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - .:/var/www/html
+
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+    networks:
+      - inventiq-network
+
+  mysql:
+    image: mysql:8.4
+
+    container_name: inventiq-mysql
+
+    restart: unless-stopped
+
+    ports:
+      - "3307:3306"
+
+    environment:
+      MYSQL_DATABASE: inventiq
+      MYSQL_USER: inventiq
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+
+    volumes:
+      - inventiq-mysql-data:/var/lib/mysql
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-proot"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - inventiq-network
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: inventiq-redis
+
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - inventiq-redis-data:/data
+
+    networks:
+      - inventiq-network
+
+networks:
+  inventiq-network:
+    driver: bridge
+
+volumes:
+  inventiq-mysql-data:
+  inventiq-redis-data:

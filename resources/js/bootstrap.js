@@ -9,8 +9,6 @@ window.Pusher = Pusher
 
 const reverbKey = import.meta.env.VITE_REVERB_APP_KEY
 
-console.log('Reverb key:', reverbKey)
-
 window.Echo = new Echo({
     broadcaster: 'reverb',
     key: reverbKey,

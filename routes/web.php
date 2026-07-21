@@ -10,6 +10,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Settings\ProfileSettingsController;
 use App\Http\Controllers\Settings\NotificationSettingsController;
+use Illuminate\Support\Facades\Storage;
+
 
 use Inertia\Inertia;
 
@@ -34,6 +36,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [SessionAuthController::class, 'login']);
     Route::post('/register', [SessionAuthController::class, 'register']);
 });
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -78,4 +81,21 @@ Route::middleware('auth')->group(function () {
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/send-password-reset', [UserController::class, 'sendPasswordReset'])
         ->name('users.send-password-reset');
+
+    Route::get('/debug/profile-photo', function () {
+        $user = auth()->user();
+
+        return response()->json([
+            'profile_photo_path' => $user?->profile_photo_path,
+            'file_exists' => $user?->profile_photo_path
+                ? Storage::disk('public')->exists($user->profile_photo_path)
+                : false,
+            'storage_url' => $user?->profile_photo_path
+                ? Storage::disk('public')->url($user->profile_photo_path)
+                : null,
+            'public_link_exists' => is_link(public_path('storage')),
+        ]);
+    })->middleware('auth');
 });
+
+

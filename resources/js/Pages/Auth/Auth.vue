@@ -16,6 +16,8 @@ const loginLoading = ref(false)
 const registerLoading = ref(false)
 
 const showLoginPassword = ref(false)
+const showRegisterPassword = ref(false)
+const showRegisterConfirmPassword = ref(false)
 
 const loginForm = ref({
     email: '',
@@ -250,24 +252,59 @@ function register() {
                         <label class="mb-2 mt-5 block text-sm font-semibold text-gray-700">
                             Password
                         </label>
+                        <div class="relative">
+                            <input
+                                    v-model="registerForm.password"
+                                    :type="showRegisterPassword ? 'text' : 'password'"
+                                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 pr-12 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                                    placeholder="Enter your password"
+                                >
 
-                        <input
-                            v-model="registerForm.password"
-                            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
-                            placeholder="Create password"
-                            type="password"
-                        >
+                                <button
+                                    type="button"
+                                    @click="showRegisterPassword = !showRegisterPassword"
+                                    class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 hover:text-gray-800"
+                                >
+                                    <Eye
+                                        v-if="!showRegisterPassword"
+                                        class="h-5 w-5"
+                                    />
+
+                                    <EyeOff
+                                        v-else
+                                        class="h-5 w-5"
+                                    />
+                                </button>
+                        </div>
 
                         <label class="mb-2 mt-5 block text-sm font-semibold text-gray-700">
                             Confirm Password
                         </label>
 
-                        <input
-                            v-model="registerForm.password_confirmation"
-                            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
-                            placeholder="Confirm password"
-                            type="password"
-                        >
+                        <div class="relative">
+                            <input
+                                    v-model="registerForm.password_confirmation"
+                                    :type="showRegisterConfirmPassword ? 'text' : 'password'"
+                                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 pr-12 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
+                                    placeholder="Confirm password"
+                                >
+
+                                <button
+                                    type="button"
+                                    @click="showRegisterConfirmPassword = !showRegisterConfirmPassword"
+                                    class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 hover:text-gray-800"
+                                >
+                                    <Eye
+                                        v-if="!showRegisterConfirmPassword"
+                                        class="h-5 w-5"
+                                    />
+
+                                    <EyeOff
+                                        v-else
+                                        class="h-5 w-5"
+                                    />
+                                </button>
+                        </div>
 
                         <button
                             type="submit"

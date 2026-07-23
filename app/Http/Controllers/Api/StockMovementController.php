@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\Dashboard\BroadcastDashboardInventory;
+use App\Events\StockMovementCreated;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Events\StockMovementCreated;
-use Carbon\Carbon;
 
 class StockMovementController extends Controller
 {
-        /**
-         * List all stock movements.
-         */
+    /**
+     * List all stock movements.
+     */
     public function index(Request $request)
     {
         $allowedSorts = [
@@ -26,7 +26,11 @@ class StockMovementController extends Controller
             'ref_number',
         ];
 
-        $sortBy = in_array($request->get('sort_by'), $allowedSorts)
+        $sortBy = in_array(
+            $request->get('sort_by'),
+            $allowedSorts,
+            true
+        )
             ? $request->get('sort_by')
             : 'created_at';
 
@@ -34,15 +38,22 @@ class StockMovementController extends Controller
             ? 'asc'
             : 'desc';
 
-        $perPage = $request->get('per_page', 8);
+        $perPage = $request->integer('per_page', 8);
 
-        $query = StockMovement::with(['product', 'user']);
+        $query = StockMovement::query()
+            ->with(['product', 'user']);
 
-        if ($request->filter === 'in' || $request->type === 'in') {
+        if (
+            $request->filter === 'in'
+            || $request->type === 'in'
+        ) {
             $query->where('type', 'in');
         }
 
-        if ($request->filter === 'out' || $request->type === 'out') {
+        if (
+            $request->filter === 'out'
+            || $request->type === 'out'
+        ) {
             $query->where('type', 'out');
         }
 
@@ -51,22 +62,47 @@ class StockMovementController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->whereDate(
+                'created_at',
+                '>=',
+                $request->date_from
+            );
         }
 
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->whereDate(
+                'created_at',
+                '<=',
+                $request->date_to
+            );
         }
 
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->where(function ($q) use ($search) {
-                $q->where('ref_number', 'like', "%{$search}%")
-                    ->orWhereHas('product', function ($productQuery) use ($search) {
-                        $productQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('sku', 'like', "%{$search}%");
-                    });
+            $query->where(function ($query) use ($search) {
+                $query
+                    ->where(
+                        'ref_number',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas(
+                        'product',
+                        function ($productQuery) use ($search) {
+                            $productQuery
+                                ->where(
+                                    'name',
+                                    'like',
+                                    "%{$search}%"
+                                )
+                                ->orWhere(
+                                    'sku',
+                                    'like',
+                                    "%{$search}%"
+                                );
+                        }
+                    );
             });
         }
 
@@ -77,20 +113,39 @@ class StockMovementController extends Controller
                 ->withQueryString()
         );
     }
+
     /**
-     * Stock In
+     * Add product stock.
      */
-    public function stockIn(Request $request)
-    {
+    public function stockIn(
+        Request $request,
+        BroadcastDashboardInventory $broadcastDashboardInventory
+    ) {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1',
-            'ref_number' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
+            'product_id' => [
+                'required',
+                'exists:products,id',
+            ],
+            'quantity' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'ref_number' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'notes' => [
+                'nullable',
+                'string',
+            ],
         ]);
 
         $movement = DB::transaction(function () use ($validated) {
-            $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
+            $product = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($validated['product_id']);
 
             $previousStock = $product->stock;
             $newStock = $previousStock + $validated['quantity'];
@@ -111,29 +166,59 @@ class StockMovementController extends Controller
             ]);
         });
 
+        /*
+         * Broadcast the newly created stock movement.
+         */
         broadcast(new StockMovementCreated($movement));
+
+        /*
+         * Recalculate today's inventory snapshot and broadcast
+         * the updated dashboard statistics.
+         */
+        $broadcastDashboardInventory->handle();
 
         return response()->json([
             'success' => true,
             'message' => 'Stock added successfully.',
+            'data' => $movement->load([
+                'product',
+                'user',
+            ]),
         ]);
     }
 
-
     /**
-     * Stock Out
+     * Deduct product stock.
      */
-    public function stockOut(Request $request)
-    {
+    public function stockOut(
+        Request $request,
+        BroadcastDashboardInventory $broadcastDashboardInventory
+    ) {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1',
-            'ref_number' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
+            'product_id' => [
+                'required',
+                'exists:products,id',
+            ],
+            'quantity' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'ref_number' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'notes' => [
+                'nullable',
+                'string',
+            ],
         ]);
 
         $movement = DB::transaction(function () use ($validated) {
-            $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
+            $product = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($validated['product_id']);
 
             if ($validated['quantity'] > $product->stock) {
                 abort(422, 'Insufficient stock.');
@@ -158,47 +243,119 @@ class StockMovementController extends Controller
             ]);
         });
 
+        /*
+         * Broadcast the newly created stock movement.
+         */
         broadcast(new StockMovementCreated($movement));
+
+        /*
+         * Recalculate today's inventory snapshot and broadcast
+         * the updated dashboard statistics.
+         */
+        $broadcastDashboardInventory->handle();
 
         return response()->json([
             'success' => true,
             'message' => 'Stock deducted successfully.',
+            'data' => $movement->load([
+                'product',
+                'user',
+            ]),
         ]);
     }
 
     /**
-     * View history for a single product.
+     * View stock movement history for one product.
      */
     public function history(Product $product)
     {
         return response()->json([
             'success' => true,
-            'data' => $product->stockMovements()
+            'data' => $product
+                ->stockMovements()
                 ->with('user')
                 ->latest()
                 ->get(),
         ]);
     }
 
+    /**
+     * Get stock movement statistics.
+     */
     public function statistics()
     {
-        $thisWeekStart = now()->startOfWeek();
-        $lastWeekStart = now()->subWeek()->startOfWeek();
-        $lastWeekEnd = now()->subWeek()->endOfWeek();
+        $now = now();
+
+        $thisWeekStart = $now->copy()->startOfWeek();
+        $lastWeekStart = $now
+            ->copy()
+            ->subWeek()
+            ->startOfWeek();
+
+        $lastWeekEnd = $now
+            ->copy()
+            ->subWeek()
+            ->endOfWeek();
 
         $totalMovements = StockMovement::count();
-        $stockIn = StockMovement::where('type', 'in')->count();
-        $stockOut = StockMovement::where('type', 'out')->count();
-        $todayMovements = StockMovement::whereDate('created_at', today())->count();
 
-        $thisWeekTotal = StockMovement::whereBetween('created_at', [$thisWeekStart, now()])->count();
-        $lastWeekTotal = StockMovement::whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
+        $stockIn = StockMovement::query()
+            ->where('type', 'in')
+            ->count();
 
-        $thisWeekIn = StockMovement::where('type', 'in')->whereBetween('created_at', [$thisWeekStart, now()])->count();
-        $lastWeekIn = StockMovement::where('type', 'in')->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
+        $stockOut = StockMovement::query()
+            ->where('type', 'out')
+            ->count();
 
-        $thisWeekOut = StockMovement::where('type', 'out')->whereBetween('created_at', [$thisWeekStart, now()])->count();
-        $lastWeekOut = StockMovement::where('type', 'out')->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
+        $todayMovements = StockMovement::query()
+            ->whereDate('created_at', today())
+            ->count();
+
+        $thisWeekTotal = StockMovement::query()
+            ->whereBetween('created_at', [
+                $thisWeekStart,
+                $now,
+            ])
+            ->count();
+
+        $lastWeekTotal = StockMovement::query()
+            ->whereBetween('created_at', [
+                $lastWeekStart,
+                $lastWeekEnd,
+            ])
+            ->count();
+
+        $thisWeekIn = StockMovement::query()
+            ->where('type', 'in')
+            ->whereBetween('created_at', [
+                $thisWeekStart,
+                $now,
+            ])
+            ->count();
+
+        $lastWeekIn = StockMovement::query()
+            ->where('type', 'in')
+            ->whereBetween('created_at', [
+                $lastWeekStart,
+                $lastWeekEnd,
+            ])
+            ->count();
+
+        $thisWeekOut = StockMovement::query()
+            ->where('type', 'out')
+            ->whereBetween('created_at', [
+                $thisWeekStart,
+                $now,
+            ])
+            ->count();
+
+        $lastWeekOut = StockMovement::query()
+            ->where('type', 'out')
+            ->whereBetween('created_at', [
+                $lastWeekStart,
+                $lastWeekEnd,
+            ])
+            ->count();
 
         return response()->json([
             'success' => true,
@@ -208,33 +365,62 @@ class StockMovementController extends Controller
                 'stockOut' => $stockOut,
                 'todayMovements' => $todayMovements,
                 'changes' => [
-                    'totalMovements' => $this->percentChange($thisWeekTotal, $lastWeekTotal),
-                    'stockIn' => $this->percentChange($thisWeekIn, $lastWeekIn),
-                    'stockOut' => $this->percentChange($thisWeekOut, $lastWeekOut),
+                    'totalMovements' => $this->percentChange(
+                        $thisWeekTotal,
+                        $lastWeekTotal
+                    ),
+                    'stockIn' => $this->percentChange(
+                        $thisWeekIn,
+                        $lastWeekIn
+                    ),
+                    'stockOut' => $this->percentChange(
+                        $thisWeekOut,
+                        $lastWeekOut
+                    ),
                     'todayMovements' => 0,
                 ],
             ],
         ]);
     }
 
-    private function percentChange($current, $previous): float
-    {
+    /**
+     * Calculate percentage change.
+     */
+    private function percentChange(
+        int|float $current,
+        int|float $previous
+    ): float {
         if ($previous == 0) {
-            return $current > 0 ? 100 : 0;
+            return $current > 0
+                ? 100
+                : 0;
         }
 
-        return round((($current - $previous) / $previous) * 100, 1);
+        return round(
+            (($current - $previous) / $previous) * 100,
+            1
+        );
     }
 
+    /**
+     * Export stock movements as CSV.
+     */
     public function export(Request $request)
     {
-        $query = StockMovement::with(['product', 'user']);
+        $query = StockMovement::query()
+            ->with(['product', 'user']);
 
-        if ($request->filter === 'in' || $request->type === 'in') {
+        if (
+            $request->filter === 'in'
+            || $request->type === 'in'
+        ) {
             $query->where('type', 'in');
         }
 
-        if ($request->filter === 'out' || $request->type === 'out') {
+        if (
+            $request->filter === 'out'
+            || $request->type === 'out'
+        ) {
             $query->where('type', 'out');
         }
 
@@ -243,72 +429,114 @@ class StockMovementController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->whereDate(
+                'created_at',
+                '>=',
+                $request->date_from
+            );
         }
 
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->whereDate(
+                'created_at',
+                '<=',
+                $request->date_to
+            );
         }
 
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->where(function ($q) use ($search) {
-                $q->where('ref_number', 'like', "%{$search}%")
-                    ->orWhereHas('product', function ($productQuery) use ($search) {
-                        $productQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('sku', 'like', "%{$search}%");
-                    });
+            $query->where(function ($query) use ($search) {
+                $query
+                    ->where(
+                        'ref_number',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas(
+                        'product',
+                        function ($productQuery) use ($search) {
+                            $productQuery
+                                ->where(
+                                    'name',
+                                    'like',
+                                    "%{$search}%"
+                                )
+                                ->orWhere(
+                                    'sku',
+                                    'like',
+                                    "%{$search}%"
+                                );
+                        }
+                    );
             });
         }
 
-        $movements = $query->latest()->get();
+        $movements = $query
+            ->latest()
+            ->get();
 
-        $fileName = 'stock-movements-' . now()->format('Y-m-d') . '.csv';
+        $fileName = 'stock-movements-'
+            . now()->format('Y-m-d')
+            . '.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename={$fileName}",
         ];
 
-        return response()->stream(function () use ($movements) {
-            $file = fopen('php://output', 'w');
+        return response()->stream(
+            function () use ($movements) {
+                $file = fopen('php://output', 'w');
 
-            fputcsv($file, [
-                'Date',
-                'Product',
-                'SKU',
-                'Type',
-                'Quantity',
-                'Previous Stock',
-                'New Stock',
-                'Reference Number',
-                'User',
-                'Notes',
-            ]);
-
-            foreach ($movements as $movement) {
                 fputcsv($file, [
-                    $movement->created_at?->format('Y-m-d H:i:s'),
-                    $movement->product?->name,
-                    $movement->product?->sku,
-                    strtoupper($movement->type),
-                    $movement->quantity,
-                    $movement->previous_stock,
-                    $movement->new_stock,
-                    $movement->ref_number,
-                    $movement->user?->name,
-                    $movement->notes,
+                    'Date',
+                    'Product',
+                    'SKU',
+                    'Type',
+                    'Quantity',
+                    'Previous Stock',
+                    'New Stock',
+                    'Reference Number',
+                    'User',
+                    'Notes',
                 ]);
-            }
 
-            fclose($file);
-        }, 200, $headers);
+                foreach ($movements as $movement) {
+                    fputcsv($file, [
+                        $movement->created_at
+                            ?->format('Y-m-d H:i:s'),
+                        $movement->product?->name,
+                        $movement->product?->sku,
+                        strtoupper($movement->type),
+                        $movement->quantity,
+                        $movement->previous_stock,
+                        $movement->new_stock,
+                        $movement->ref_number,
+                        $movement->user?->name,
+                        $movement->notes,
+                    ]);
+                }
+
+                fclose($file);
+            },
+            200,
+            $headers
+        );
     }
+
+    /**
+     * Import stock movements from CSV.
+     */
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:csv,txt',
+            'file' => [
+                'required',
+                'file',
+                'mimes:csv,txt',
+            ],
         ]);
 
         return response()->json([

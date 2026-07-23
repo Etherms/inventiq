@@ -6,60 +6,47 @@ import {
     CircleOff,
 } from 'lucide-vue-next'
 
-export const dashboardStats = [
+export const dashboardStatsConfig = [
     {
-        key: 'inventory-value',
+        key: 'inventory_value',
         name: 'Inventory Value',
         icon: Package,
-        value: 275000,
-        percentage: 12.5,
-        direction: 'up',
-        dateRange: 'April 5 – May 4',
         valueType: 'currency',
         currency: 'PHP',
+        inverseTrend: false,
     },
     {
-        key: 'potential-sales-value',
+        key: 'potential_sales_value',
         name: 'Potential Sales Value',
         icon: ShoppingCart,
-        value: 425000,
-        percentage: 8.2,
-        direction: 'up',
-        dateRange: 'April 5 – May 4',
         valueType: 'currency',
         currency: 'PHP',
+        inverseTrend: false,
     },
     {
-        key: 'potential-gross-profit',
+        key: 'potential_gross_profit',
         name: 'Potential Gross Profit',
         icon: BadgeDollarSign,
-        value: 150000,
-        percentage: 4.7,
-        direction: 'up',
-        dateRange: 'April 5 – May 4',
         valueType: 'currency',
         currency: 'PHP',
+        inverseTrend: false,
     },
     {
-        key: 'low-stock-items',
+        key: 'low_stock_items',
         name: 'Low Stock Items',
         icon: TriangleAlert,
-        value: 12,
-        percentage: 5.4,
-        direction: 'down',
-        dateRange: 'April 5 – May 4',
         valueType: 'number',
+
+        // For this card, going down is good.
         inverseTrend: true,
     },
     {
-        key: 'out-of-stock-items',
+        key: 'out_of_stock_items',
         name: 'Out of Stock Items',
         icon: CircleOff,
-        value: 4,
-        percentage: 2.1,
-        direction: 'up',
-        dateRange: 'April 5 – May 4',
         valueType: 'number',
+
+        // For this card, going down is good.
         inverseTrend: true,
     },
 ]
